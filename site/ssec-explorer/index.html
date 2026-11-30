@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSEC Polar Data — redesign prototype</title>
+  <meta name="description" content="A redesign prototype of SSEC's polar data platform: snow, sea ice and polar winds in one explorer, with a timeline, comparison, provenance and sharing built in.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/ssec.css">
+</head>
+<body class="ssec">
+  <!-- The redesign of SSEC's polar products platform, as a working prototype (js/ssec/). One window:
+       the catalogue on the left (products by what scientists study, each with its source and health),
+       and the stage on the right, which shows one of four views: Today, Explore, Compare, History.
+       The data is simulated (js/ssec/data.js) and says so. -->
+  <div class="app">
+    <aside class="rail" aria-label="Catalogue">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 2.6 14.6 0 17M12 3.5c-2.6 2.4-2.6 14.6 0 17"/></svg>
+        </span>
+        <span>
+          <span class="brand__name">Polar Data</span>
+          <span class="brand__org mono">SSEC · UW–Madison</span>
+        </span>
+      </div>
+      <p class="proto"><span class="tag tag--plain">Prototype · simulated data</span></p>
+      <nav class="views" aria-label="Views" data-views></nav>
+      <div class="catalog" data-catalog></div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+        <span class="visually-hidden">Search products</span>
+        <input type="search" placeholder="Search products or satellites" data-search>
+        <kbd>/</kbd>
+      </label>
+    </aside>
+    <main class="stage" data-stage></main>
+  </div>
+
+  <div class="scrim" data-scrim></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" data-sheet></div>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" data-drawer></aside>
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+  <script type="module" src="/js/ssec/app.js"></script>
+</body>
+</html>

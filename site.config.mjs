@@ -9,7 +9,7 @@ export default {
   sameAs: ['https://www.linkedin.com/in/aatisha-cyrill/', 'https://github.com/Aatisha'],
 
   // Pages that stay in the code but never ship: not built, not in the sitemap, not linked.
-  devOnly: ['about-meta', 'design-system', 'carousel'],
+  devOnly: ['about-meta', 'design-system', 'carousel', 'ssec-explorer'],
 
   // Each page's share image (1200×630, made by `npm run og` into site/public/og/) and its kind.
   // Titles and descriptions come from each page's own <title> and <meta name="description">.
