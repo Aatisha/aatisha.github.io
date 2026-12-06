@@ -1728,7 +1728,7 @@ html.lights-out .badge {
   text-align: right;
 }
 
-.exp-row__print {
+.exp-row__logo {
   display: none;
 }
 
@@ -1742,23 +1742,34 @@ html.lights-out .badge {
   }
 }
 
-/* Touch screens: no pointer to follow, so each row keeps a small print of its own. */
+/* Touch screens: no pointer to follow (so no logo on the badge), so each row carries its own
+   logo, on a small white card like the badge's. The logos are wordmarks, so the card is wide. */
 @media not ((hover: hover) and (pointer: fine)) {
   .exp-row {
-    grid-template-columns: 52px minmax(0, 1fr) auto;
-    grid-template-areas: "print org when" "print role role";
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    grid-template-areas: "logo org when" "logo role role";
     align-items: center;
     row-gap: 2px;
     column-gap: var(--space-4);
   }
 
-  .exp-row__print {
+  .exp-row__logo {
+    display: grid;
+    grid-area: logo;
+    place-items: center;
+    width: 64px;
+    height: 44px;
+    padding: 8px;
+    border: var(--border-hairline);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+  }
+
+  .exp-row__logo img {
     display: block;
-    grid-area: print;
-    width: 52px;
-    aspect-ratio: 1;
-    border-width: 3px;
-    border-radius: var(--radius-xs);
+    max-width: 100%;
+    max-height: 22px;
+    object-fit: contain;
   }
 
   .exp-row__org { grid-area: org; }
