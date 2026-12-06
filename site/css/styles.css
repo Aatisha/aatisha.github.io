@@ -2259,7 +2259,11 @@ html.lights-out .badge {
     aspect-ratio: 4 / 3;
   }
 
-  .play-card .play-card__tile--video {
+  /* A video keeps the video's shape. As specific as the rule above, so the second card of a pair
+     (a tall phone recording) isn't squeezed into 4:3: Safari won't grow the frame to fit, and the
+     video would spill over the card below. */
+  .play-card .play-card__tile--video,
+  .play-card:not(.play-card--wide) + .play-card:not(.play-card--wide) .play-card__tile--video {
     aspect-ratio: auto;
   }
 
