@@ -356,47 +356,47 @@
         <div class="about-more__col" data-reveal>
           <h2 class="mono-label about-more__title">Experience</h2>
           <!-- An index of places. Pointing at one fades the others back and puts that role and logo on
-               the ID badge (data-org, data-badge; about.js). On touch screens each row shows a small
-               print; --r is its tilt. -->
+               the ID badge (data-org, data-badge; about.js). On touch screens, with no pointer to
+               follow, each row carries its own logo instead. -->
           <ol class="exp-list">
-            <li class="exp-row" style="--r: -5deg;" data-org="lifeloop" data-badge="Seattle">
-              <figure class="photo exp-row__print"><img src="/media/photos/aatisha-seattle.webp" alt="" loading="lazy" decoding="async" style="object-position: center 30%;"></figure>
+            <li class="exp-row" data-org="lifeloop" data-badge="Seattle">
+              <span class="exp-row__logo" aria-hidden="true"><img src="/assets/logos/lifeloop.png" alt="" loading="lazy" decoding="async"></span>
               <span class="exp-row__when mono-label">2026 — now</span>
               <span class="exp-row__org">LifeLoop</span>
               <span class="exp-row__role">UI/UX Systems Designer</span>
             </li>
-            <li class="exp-row" style="--r: 4deg;" data-org="mercor" data-badge="Remote">
-              <figure class="photo exp-row__print"><img src="/media/photos/new-york-thumbnail.webp" alt="" loading="lazy" decoding="async" style="object-position: center;"></figure>
+            <li class="exp-row" data-org="mercor" data-badge="Remote">
+              <span class="exp-row__logo" aria-hidden="true"><img src="/assets/logos/mercor.png" alt="" loading="lazy" decoding="async"></span>
               <span class="exp-row__when mono-label">2026</span>
               <span class="exp-row__org">Mercor</span>
               <span class="exp-row__role">Product Design Expert</span>
             </li>
-            <li class="exp-row" style="--r: -3deg;" data-org="myworker" data-badge="Remote">
-              <figure class="photo exp-row__print"><img src="/media/photos/san-francisco-thumbnail.webp" alt="" loading="lazy" decoding="async" style="object-position: center;"></figure>
+            <li class="exp-row" data-org="myworker" data-badge="Remote">
+              <span class="exp-row__logo" aria-hidden="true"><img src="/assets/logos/myworkerai.svg" alt="" loading="lazy" decoding="async"></span>
               <span class="exp-row__when mono-label">2025</span>
               <span class="exp-row__org">MyWorker.ai</span>
               <span class="exp-row__role">Product Designer</span>
             </li>
-            <li class="exp-row" style="--r: 6deg;" data-org="uw" data-badge="Madison">
-              <figure class="photo exp-row__print"><img src="/media/photos/polaroid-5.webp" alt="" loading="lazy" decoding="async" style="object-position: center;"></figure>
+            <li class="exp-row" data-org="uw" data-badge="Madison">
+              <span class="exp-row__logo" aria-hidden="true"><img src="/assets/logos/uw-madison.png" alt="" loading="lazy" decoding="async"></span>
               <span class="exp-row__when mono-label">2024 — 25</span>
               <span class="exp-row__org">UW–Madison</span>
               <span class="exp-row__role">UX Designer/Researcher</span>
             </li>
-            <li class="exp-row" style="--r: -4deg;" data-org="ssec" data-badge="Madison">
-              <figure class="photo exp-row__print"><img src="/media/photos/polaroid-4.webp" alt="" loading="lazy" decoding="async" style="object-position: center;"></figure>
+            <li class="exp-row" data-org="ssec" data-badge="Madison">
+              <span class="exp-row__logo" aria-hidden="true"><img src="/assets/logos/ssec.png" alt="" loading="lazy" decoding="async"></span>
               <span class="exp-row__when mono-label">2024</span>
               <span class="exp-row__org">UW–Madison, SSEC</span>
               <span class="exp-row__role">UI/UX Design Intern</span>
             </li>
-            <li class="exp-row" style="--r: 3deg;" data-org="amazon" data-badge="Madison">
-              <figure class="photo exp-row__print"><img src="/media/photos/seattle-thumbnail.webp" alt="" loading="lazy" decoding="async" style="object-position: center;"></figure>
+            <li class="exp-row" data-org="amazon" data-badge="Madison">
+              <span class="exp-row__logo" aria-hidden="true"><img src="/assets/logos/amazon.png" alt="" loading="lazy" decoding="async"></span>
               <span class="exp-row__when mono-label">2024</span>
               <span class="exp-row__org">Amazon</span>
               <span class="exp-row__role">Product Designer</span>
             </li>
-            <li class="exp-row" style="--r: -2deg;" data-org="deloitte" data-badge="Bengaluru">
-              <figure class="photo exp-row__print"><img src="/media/photos/aatisha-golden-gate.webp" alt="" loading="lazy" decoding="async" style="object-position: center 30%;"></figure>
+            <li class="exp-row" data-org="deloitte" data-badge="Bengaluru">
+              <span class="exp-row__logo" aria-hidden="true"><img src="/assets/logos/deloitte.png" alt="" loading="lazy" decoding="async"></span>
               <span class="exp-row__when mono-label">2022 — 23</span>
               <span class="exp-row__org">Deloitte</span>
               <span class="exp-row__role">Software Engineer</span>
@@ -474,6 +474,7 @@
   <script type="module" src="/js/projector.js"></script>
   <script type="module" src="/js/shells.js"></script>
   <script type="module" src="/js/shore.js"></script>
+  <script type="module" src="/js/nav.js"></script>
   <script type="module" src="/js/brand.js"></script>
 </body>
 </html>
