@@ -5253,3 +5253,129 @@ html.lights-out .badge {
     height: clamp(120px, 24svh, 180px);
   }
 }
+
+/* ---------- The phone menu (nav.js) ----------
+   On phones the nav folds into a button at the right of the bar: two lines that cross into an ×.
+   It opens a small white card under the button with the links stacked, big enough to tap, the
+   current page in ink with a dot. Wider screens keep the nav in the bar and never see the button. */
+.menu-button {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  /* With the links tucked into the card there's no text to line up with, so the mark and the
+     button simply centre on each other. */
+  .site-bar.has-menu {
+    z-index: 70;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+
+  .site-bar.has-menu > nav {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    right: calc(-1 * var(--space-2));
+    z-index: 1;
+    grid-column: auto;
+    grid-row: auto;
+    min-width: 208px;
+    padding: var(--space-2);
+    border: var(--border-hairline);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-float);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scale(0.98);
+    transform-origin: top right;
+    transition: opacity var(--dur-fast) ease, transform var(--dur) var(--ease-out), visibility 0s linear var(--dur);
+  }
+
+  .site-bar.has-menu.is-open > nav {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity var(--dur-fast) ease, transform var(--dur) var(--ease-out), visibility 0s;
+  }
+
+  .site-bar.has-menu .nav-mono {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+
+  .site-bar.has-menu .nav-mono a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+  }
+
+  .site-bar.has-menu .nav-mono a:active {
+    background: var(--color-paper);
+  }
+
+  .site-bar.has-menu .nav-mono a[aria-current="page"] {
+    color: var(--color-ink);
+  }
+
+  .site-bar.has-menu .nav-mono a[aria-current="page"]::after {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    content: "";
+  }
+
+  .menu-button {
+    position: relative;
+    display: grid;
+    place-content: center;
+    gap: 5px;
+    align-self: center; /* level with the AC mark, whatever the bar lines up by */
+    justify-self: end;
+    width: 40px;
+    height: 40px;
+    margin: -8px -10px -8px 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .menu-button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .menu-button span {
+    display: block;
+    width: 18px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: currentColor;
+    transition: transform var(--dur) var(--ease-out);
+  }
+
+  .site-bar.is-open .menu-button span:first-child {
+    transform: translateY(3.25px) rotate(45deg);
+  }
+
+  .site-bar.is-open .menu-button span:last-child {
+    transform: translateY(-3.25px) rotate(-45deg);
+  }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .site-bar.has-menu > nav,
+  .menu-button span {
+    transition: none;
+  }
+}
