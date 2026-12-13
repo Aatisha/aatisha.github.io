@@ -9,7 +9,7 @@ import { feature, mesh } from 'topojson-client';
 import land50 from 'world-atlas/land-50m.json';
 import { interpolateViridis, interpolateCividis, interpolateTurbo, interpolateRdBu } from 'd3-scale-chromatic';
 import { interpolateRgbBasis } from 'd3-interpolate';
-import { PRODUCTS, value, swaths, inSwath, wind, cloud, gapNote, DELAYS, LAST } from './data.js';
+import { PRODUCTS, value, swaths, inSwath, wind, cloud, drift, gapNote, DELAYS, LAST } from './data.js';
 
 const LAND = feature(land50, land50.objects.land);
 const COAST = mesh(land50, land50.objects.land);
@@ -39,9 +39,12 @@ export const PALETTES = {
 const OWN = {
   ice: interpolateRgbBasis(['#5f8fbd', '#9fc2e2', '#d9e9f6', '#ffffff']),
   snow: interpolateRgbBasis(['#cdbf9f', '#ddd8ca', '#e9eef2', '#fbfdff']),
+  // Ice surface temperature: deep cold in navy, through ice-white, to the warm orange of ice near melting.
+  temp: interpolateRgbBasis(['#1d2f6b', '#3f6fb5', '#9cc3e6', '#eef3f6', '#f6c58f']),
 };
 const BASE = {
   ice: { ocean: [61, 104, 146], land: [233, 229, 220] },
+  temp: { ocean: [61, 104, 146], land: [233, 229, 220] },
   snow: { ocean: [176, 199, 219], land: [205, 191, 159] },
   winds: { ocean: [226, 232, 238], land: [238, 235, 229] },
 };
@@ -145,7 +148,9 @@ export function frame(o) {
   const P = PRODUCTS[o.product];
   const gap = noData(o);
   const vals = gap ? new Float32Array(SIZE * SIZE).fill(NaN) : computeValues(o, SIZE);
-  const base = BASE[P.kind === 'vectors' ? 'winds' : P.palette ?? 'ice'];
+  const motion = o.product === 'ice-motion';
+  const base = BASE[motion ? 'ice' : P.kind === 'vectors' ? 'winds' : P.palette ?? 'ice'];
+  const iceLut = motion ? lut('sic', 'auto') : null;
   const table = P.kind === 'continuous' ? lut(o.product, o.palette) : null;
   const img = new ImageData(SIZE, SIZE);
   const d = img.data;
@@ -162,7 +167,14 @@ export function frame(o) {
     else if (P.kind === 'continuous' && !Number.isNaN(v)) {
       if (!(o.product === 'sic' && v < 15)) c = table[Math.round(((v - P.min) / (P.max - P.min)) * 255)] ?? table[255];
     } else if (P.kind === 'categories' && !Number.isNaN(v)) c = rgb(P.classes[v - 1].color);
-    else if (P.kind === 'vectors') {
+    else if (motion) {
+      // Ice motion is drawn over the ice it describes: the day's concentration underneath.
+      if (!isLand) {
+        p[0] = g.px[i]; p[1] = g.py[i]; p[2] = g.pz[i];
+        const sic = value('sic', o.region, g.lon[i], g.lat[i], p, false, o.day, o.source);
+        if (sic >= 15) { c = iceLut[Math.round((sic / 100) * 255)]; vals[i] = -1; }
+      }
+    } else if (P.kind === 'vectors') {
       const x = (i % SIZE) / SIZE - 0.5, y = Math.floor(i / SIZE) / SIZE - 0.5;
       const covered = o.source === 'leogeo' ? Math.abs(g.lat[i]) > 57 && Math.abs(g.lat[i]) < 71 : inSwath(sw, x, y);
       if (covered) {
@@ -177,15 +189,32 @@ export function frame(o) {
   }
 
   if (P.kind === 'vectors' && !gap) {
-    const step = 11;
+    const step = motion ? 13 : 11;
+    // Where the ice is heading: Fram Strait, and the middle of the Beaufort Gyre, on this map.
+    const fram = g.proj([0, 80]), gyreAt = g.proj([-150, 76]);
     for (let y = step / 2; y < SIZE; y += step) {
       for (let x = step / 2 + ((y / step) % 2) * 3; x < SIZE; x += step) {
         const i = Math.floor(y) * SIZE + Math.floor(x);
         if (vals[i] !== -1) continue;
         p[0] = g.px[i]; p[1] = g.py[i]; p[2] = g.pz[i];
-        const w = wind(p, o.day, o.source);
-        if ((x * 7 + y * 13 + o.day) % 5 === 0) continue; // not every cell yields a vector
-        vectors.push({ x, y, ...w, lon: g.lon[i], lat: g.lat[i] });
+        if (motion) {
+          const m = drift(p, g.lon[i], g.lat[i], o.day, o.region);
+          let dir;
+          if (o.region === 'arctic') {
+            const toFram = Math.atan2(fram[1] - y, fram[0] - x);
+            const round = Math.atan2(y - gyreAt[1], x - gyreAt[0]) + Math.PI / 2; // clockwise
+            const vx = (1 - m.gyre) * Math.cos(toFram) + m.gyre * Math.cos(round);
+            const vy = (1 - m.gyre) * Math.sin(toFram) + m.gyre * Math.sin(round);
+            dir = Math.atan2(vy, vx) + m.wobble;
+          } else {
+            dir = Math.atan2(y - SIZE / 2, x - SIZE / 2) - Math.PI / 2 + 0.25 + m.wobble; // west along the coast
+          }
+          vectors.push({ x, y, dir, speed: m.speed, level: m.level, lon: g.lon[i], lat: g.lat[i] });
+        } else {
+          const w = wind(p, o.day, o.source);
+          if ((x * 7 + y * 13 + o.day) % 5 === 0) continue; // not every cell yields a vector
+          vectors.push({ x, y, ...w, lon: g.lon[i], lat: g.lat[i] });
+        }
       }
     }
   }
@@ -219,7 +248,7 @@ function drawVectors(ctx, vectors, P) {
 }
 
 // The difference B − A as its own frame, on a red–blue scale centred on zero.
-export const DIFF_RANGE = { 'sic': 60, 'snow-cover': 60, 'snow-depth': 25, 'ice-thickness': 1.2 };
+export const DIFF_RANGE = { 'sic': 60, 'snow-cover': 60, 'snow-depth': 25, 'ice-thickness': 1.2, 'ice-temp': 10 };
 export function diffFrame(a, b) {
   const key = `diff|${frameKey(a, SIZE)}|${frameKey(b, SIZE)}`;
   if (frames.has(key)) return frames.get(key);
@@ -259,7 +288,17 @@ export function metric(o) {
   let out = null;
   if (!noData(o)) {
     const g = geometry(o.region, METRIC_SIZE);
-    if (P.kind === 'vectors') {
+    if (o.product === 'ice-motion') {
+      const p = [0, 0, 0];
+      let sum = 0, n = 0;
+      for (let i = 0; i < g.inside.length; i += 1) {
+        if (!g.inside[i] || g.land[i]) continue;
+        p[0] = g.px[i]; p[1] = g.py[i]; p[2] = g.pz[i];
+        if (value('sic', o.region, g.lon[i], g.lat[i], p, false, o.day, o.source) < 15) continue;
+        sum += drift(p, g.lon[i], g.lat[i], o.day, o.region).speed; n += 1;
+      }
+      out = n ? sum / n : null;
+    } else if (P.kind === 'vectors') {
       const sw = swaths(o.region, o.day, o.source);
       let n = 0;
       for (let i = 0; i < g.inside.length; i += 1) {
@@ -344,7 +383,7 @@ export class MapView {
   paint(L, f, o) {
     const { ctx } = this;
     const ov = overlay(o.region);
-    const dark = !f.diff && PRODUCTS[o.product].palette === 'ice' && !f.gap;
+    const dark = !f.diff && !f.gap && (['ice', 'temp'].includes(PRODUCTS[o.product].palette) || o.product === 'ice-motion');
     ctx.save();
     ctx.translate(L.cx, L.cy);
     ctx.scale(L.s, L.s);

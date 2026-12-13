@@ -213,6 +213,15 @@ kbd {
 .explore { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 312px; grid-template-rows: minmax(420px, 1fr) auto; gap: 16px; min-height: 0; }
 .mapcard { display: flex; overflow: hidden; min-height: 420px; }
 .mapcard canvas { display: block; flex: 1; width: 100%; height: 100%; min-height: 0; cursor: crosshair; touch-action: none; }
+.mapcard:fullscreen { border-radius: 0; }
+/* One pole, or both side by side (the original platform's comparison, kept). */
+.mappanes { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); min-width: 0; min-height: 0; }
+.mapcard--both .mappanes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mappane { position: relative; display: flex; min-width: 0; min-height: 0; }
+.mapcard--both .mappane + .mappane { border-left: 1px solid var(--hair); }
+.mappane__label { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); }
+.mapcard--both .mapcard__bl { bottom: 58px; }
+.mapcard__sep { display: block; height: 1px; margin: 2px 6px; background: var(--hair-strong); }
 .mapcard.is-zoomed canvas { cursor: grab; }
 .mapcard__tl { position: absolute; top: 16px; left: 16px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
 .mapcard__tl > * { pointer-events: auto; }
@@ -241,6 +250,14 @@ kbd {
 .empty p { margin: 0 0 14px; color: var(--ink-2); }
 .empty__row { display: flex; justify-content: center; gap: 8px; }
 
+/* Parameter tabs under the title: the original's SIC / THK / AGE / IST switch, as chips. */
+.params { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.param { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: var(--sunken); color: var(--ink-2); font-weight: 500; white-space: nowrap; transition: background 160ms var(--ease), color 160ms var(--ease), box-shadow 160ms var(--ease); }
+.param:hover { background: var(--sunken-2); color: var(--ink); }
+.param[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-raise); }
+.param__code { font: 500 10.5px/1 var(--mono); letter-spacing: 0.06em; color: var(--ink-3); }
+.param[aria-selected="true"] .param__code { color: var(--accent); }
+
 /* Inspector */
 .inspector { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow: auto; scrollbar-width: none; }
 .panel { padding: 18px; }
@@ -253,6 +270,25 @@ kbd {
 .delta .up { color: var(--accent); }
 .delta .down { color: var(--bad); }
 .spark { display: block; width: 100%; height: 74px; margin-top: 14px; }
+
+/* The satellites a product comes from, all on show (the original's Version radios), each with its health. */
+.srcpicks { display: grid; gap: 4px; margin: 0 -6px; }
+.srcpick { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 8px 8px; border: 0; border-radius: 12px; background: none; text-align: left; transition: background 160ms var(--ease); }
+.srcpick:hover { background: var(--sunken); }
+.srcpick b { display: block; font-weight: 500; font-size: 13px; }
+.srcpick small { display: block; overflow: hidden; color: var(--ink-3); font-size: 11.5px; white-space: nowrap; text-overflow: ellipsis; }
+.srcpick__tick { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: transparent; }
+.srcpick__tick svg { width: 13px; height: 13px; }
+.srcpick[aria-checked="true"] { background: var(--sunken); }
+.srcpick[aria-checked="true"] .srcpick__tick { background: var(--ink); color: #fff; }
+
+/* Both poles: a number for each. */
+.poles { display: grid; gap: 12px; margin-top: 2px; }
+.pole { display: grid; gap: 4px; }
+.pole + .pole { padding-top: 12px; border-top: 1px solid var(--hair); }
+.pole__name { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); }
+.pole__value { display: flex; align-items: baseline; gap: 5px; font-size: 32px; font-weight: 300; line-height: 1.05; letter-spacing: -0.035em; }
+.pole__value small { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--ink-3); }
 
 .facts { display: grid; gap: 0; margin: 0; }
 .facts div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--hair); font-size: 13px; }
@@ -292,6 +328,11 @@ kbd {
 .pcard__foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--hair); }
 
 .side { display: grid; gap: 14px; }
+/* Today, in the three doors of the original platform: Snow, Sea ice, Polar winds. */
+.tgroups { display: grid; gap: 26px; }
+.tgroup__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 12px; }
+.tgroup__title { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.015em; }
+.tgroup__blurb { margin: 0; color: var(--ink-3); font-size: 13px; }
 .list { display: grid; margin: 0; padding: 0; list-style: none; }
 .list li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--hair); font-size: 13px; }
 .list li:first-child { border-top: 0; padding-top: 2px; }
@@ -331,6 +372,7 @@ kbd {
 .tile__row b { font-weight: 600; }
 .tile[aria-current="true"] { box-shadow: 0 0 0 2px var(--ink), var(--shadow-card); }
 .tile--gap { color: var(--ink-3); }
+.tile__doy { display: block; margin-top: 2px; font-size: 10.5px; }
 
 /* ---------- Sheet (share) and drawer (details) ---------- */
 .scrim { position: fixed; inset: 0; z-index: 20; background: rgba(20, 24, 29, 0.28); opacity: 0; pointer-events: none; transition: opacity 220ms var(--ease); }
@@ -384,6 +426,12 @@ kbd {
   .stage { overflow: visible; padding: 18px 16px; }
   .slots, .maps { grid-template-columns: minmax(0, 1fr); }
   .maps .mapcard { min-height: 340px; }
+  .mapcard--both .mappanes { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(300px, 1fr)); }
+  /* The parameter tabs stay on one line and swipe sideways. */
+  .params { flex-wrap: nowrap; margin-right: -16px; padding-right: 16px; overflow-x: auto; scrollbar-width: none; }
+  .params::-webkit-scrollbar { display: none; }
+  .param { flex: none; }
+  .mapcard--both .mappane + .mappane { border-left: 0; border-top: 1px solid var(--hair); }
   .timeline { grid-template-columns: minmax(0, 1fr); }
   .cstats { grid-template-columns: minmax(0, 1fr); }
   .cstat + .cstat { border-left: 0; border-top: 1px solid var(--hair); }

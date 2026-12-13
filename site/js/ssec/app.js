@@ -10,7 +10,7 @@
 //   - Sharing sends the view, not just a picture: a link that reopens it, a finished figure, the data
 //     files and a citation.
 import {
-  DAYS, LAST, fmtDay, fmtDate, isoDay, dayFromIso, SOURCES, sourceLabel, GAPS, DELAYS, latestDay, gapNote,
+  DAYS, LAST, fmtDay, fmtDate, fmtDoy, isoDay, dayFromIso, SOURCES, sourceLabel, GAPS, DELAYS, latestDay, gapNote,
   GROUPS, PRODUCTS, productsIn, median,
 } from './data.js';
 import { MapView, newView, thumb, metric, frame, cssColor, diffColor, PALETTES, REGIONS, figure, DIFF_RANGE, noData } from './map.js';
@@ -41,6 +41,7 @@ const ICON = {
   alert: I('<path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4.5M12 17.5h.01"/>'),
   cloudoff: I('<path d="M4 4l16 16M8.5 7.3A5.5 5.5 0 0 1 17.4 10H18a3.5 3.5 0 0 1 2.6 5.9M17 18H7a4 4 0 0 1-1.3-7.8"/>'),
   arrow: I('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  expand: I('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>'),
 };
 
 // ---------- State ----------
@@ -60,15 +61,18 @@ const state = {
 const exploreView = newView();
 const compareView = newView();
 const P = () => PRODUCTS[state.product];
-const sourceOf = (product = state.product) => state.sources[product] ?? PRODUCTS[product].sources[0];
-const here = (over = {}) => ({ product: state.product, region: state.region, day: state.day, source: sourceOf(), palette: state.palette, ...over });
-const regionLabel = (r) => REGIONS[r].label;
+const sourceOf = (product = state.product) => state.sources[product] ?? PRODUCTS[product].default ?? PRODUCTS[product].sources[0];
+// Explore can show both poles at once; everywhere else shows one, the Arctic when both are chosen.
+const oneRegion = () => (state.region === 'both' ? 'arctic' : state.region);
+const here = (over = {}) => ({ product: state.product, region: oneRegion(), day: state.day, source: sourceOf(), palette: state.palette, ...over });
+const regionLabel = (r) => (r === 'both' ? 'Both poles' : REGIONS[r].label);
+// The other products of the same group: the parameter tabs (SIC, THK, AGE, IST, MOT).
+const siblings = (product = state.product) => productsIn(PRODUCTS[product].group);
 
 // ---------- Formatting ----------
 const fmt = (v, digits) => (v == null || Number.isNaN(v) ? '—' : v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }));
 const signed = (v, digits) => (v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : '±'}${fmt(Math.abs(v), digits)}`);
 const lonLat = (lon, lat) => `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'}  ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
-const compass = (rad) => ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'][Math.round((((rad % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / (Math.PI / 4)) % 8];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const RESOLUTION = { AMSR2: '10 km', VIIRS: '750 m', MODIS: '2 km', AVHRR: '4 km', 'LEO-GEO': '8 km' };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -95,11 +99,13 @@ function fromHash() {
   state.view = m[1];
   const q = new URLSearchParams(m[2] ?? '');
   if (PRODUCTS[q.get('p')]) state.product = q.get('p');
-  if (REGIONS[q.get('r')]) state.region = q.get('r');
+  if (REGIONS[q.get('r')] || q.get('r') === 'both') state.region = q.get('r');
   if (q.get('d')) state.day = dayFromIso(q.get('d'));
   if (q.get('s') && P().sources.includes(q.get('s'))) state.sources[state.product] = q.get('s');
   if (PALETTES[q.get('c')]) state.palette = q.get('c');
-  if (q.get('z')) { const [k, x, y] = q.get('z').split(',').map(Number); Object.assign(exploreView, { k, x, y }); }
+  // A link reopens its own zoom, or the whole map when it has none.
+  const [k, x, y] = q.get('z') ? q.get('z').split(',').map(Number) : [1, 0, 0];
+  Object.assign(exploreView, { k: k || 1, x: x || 0, y: y || 0 });
   if (q.get('m')) state.cmp.mode = q.get('m');
   ['a', 'b'].forEach((k) => {
     const v = q.get(k);
@@ -144,9 +150,9 @@ function queueThumb(canvas, o) {
 }
 const series = (o) => DAYS.map((_, d) => metric({ ...o, day: d }));
 const statusOf = (source, day = LAST) => {
-  if (gapNote(source, day)) return { kind: 'gap', text: `No data · ${fmtDay(day)}` };
+  if (gapNote(source, day)) return { kind: 'gap', text: `No data · ${fmtDay(day)} · ${fmtDoy(day)}` };
   if (DELAYS[source] && day === LAST) return { kind: 'warn', text: 'Delayed · about 6 h' };
-  return { kind: 'ok', text: day === LAST ? `Latest · ${fmtDay(day)}, 06:00 UTC` : `${fmtDate(day)} · 0–24 UTC` };
+  return { kind: 'ok', text: day === LAST ? `Latest · ${fmtDay(day)}, 06:00 UTC · ${fmtDoy(day)}` : `${fmtDate(day)} · ${fmtDoy(day)}, 0–24 UTC` };
 };
 const dotFor = (kind) => `<span class="dot ${kind === 'warn' ? 'dot--warn' : kind === 'gap' ? 'dot--gap' : ''}"></span>`;
 
@@ -177,12 +183,12 @@ function renderRail() {
   }).join('') || '<p class="mono" style="padding:10px">Nothing matches</p>';
   $$('[data-thumb]').forEach((c) => {
     const id = c.dataset.thumb;
-    queueThumb(c, { product: id, region: state.region, day: latestDay(sourceOf(id)), source: sourceOf(id), palette: 'auto' });
+    queueThumb(c, { product: id, region: oneRegion(), day: latestDay(sourceOf(id)), source: sourceOf(id), palette: 'auto' });
   });
 }
 
 // ---------- Shared pieces of the stage ----------
-const regionSeg = (current, attr = 'data-region') => `<div class="seg" role="group" aria-label="Region">${Object.entries(REGIONS).map(([id, r]) => `<button ${attr}="${id}" aria-pressed="${current === id}">${r.label}</button>`).join('')}</div>`;
+const regionSeg = (current, { both = false, attr = 'data-region' } = {}) => `<div class="seg" role="group" aria-label="Region">${Object.entries(REGIONS).map(([id, r]) => `<button ${attr}="${id}" aria-pressed="${current === id}">${r.label}</button>`).join('')}${both ? `<button ${attr}="both" aria-pressed="${current === 'both'}" title="Arctic and Antarctic side by side">Both poles</button>` : ''}</div>`;
 const sourceSelect = (product, current, attr = 'data-source') => {
   const p = PRODUCTS[product];
   if (p.sources.length < 2) return `<span class="chip">${dotFor(statusOf(current).kind)} ${sourceLabel(current)}</span>`;
@@ -203,7 +209,7 @@ function legendHTML(product, palette, { diff = false } = {}) {
       <div class="legend__ticks"><span>−${r}</span><span>Loss</span><span>0</span><span>Gain</span><span>+${r}</span></div></div>`;
   }
   if (p.kind !== 'continuous') {
-    return `<div class="legend"><div class="legend__head"><span class="mono">${p.kind === 'vectors' ? 'Height of the tracked feature' : p.name}</span></div>
+    return `<div class="legend"><div class="legend__head"><span class="mono">${product === 'winds' ? 'Height of the tracked feature' : product === 'ice-motion' ? 'Drift speed' : p.name}</span></div>
       <div class="legend__classes">${p.classes.map((c) => `<span class="legend__class"><i style="background:${c.color}"></i>${c.label}</span>`).join('')}</div></div>`;
   }
   const stops = Array.from({ length: 11 }, (_, i) => cssColor(product, palette, i / 10)).join(',');
@@ -218,17 +224,18 @@ function probeHTML(pr) {
   let v;
   if (pr.gap) v = 'No data';
   else if (pr.diff) v = Number.isNaN(pr.value) ? (pr.land && p.surface === 'ocean' ? 'Land' : 'No change data') : `${signed(pr.value, p.metric.digits > 1 ? 1 : 1)}<small>${p.unit}</small>`;
-  else if (p.kind === 'vectors') v = pr.vector ? `${pr.vector.speed.toFixed(1)}<small>m/s from ${compass(pr.vector.dir + Math.PI)}</small>` : 'No retrieval here';
+  else if (p.kind === 'vectors') v = pr.vector ? `${pr.vector.speed.toFixed(1)}<small>${p.unit}</small>` : (pr.o.product === 'ice-motion' ? 'No ice here' : 'No retrieval here');
   else if (Number.isNaN(pr.value)) v = p.surface === 'ocean' && pr.land ? 'Land' : p.surface === 'land' && !pr.land ? 'Ocean' : product0(pr.o.product);
   else if (p.kind === 'categories') v = p.classes[pr.value - 1].label;
   else if (pr.o.product === 'sic' && pr.value < 15) v = `Open water<small>${pr.value.toFixed(0)}%</small>`;
-  else v = `${pr.value.toFixed(pr.o.product === 'ice-thickness' ? 2 : 0)}<small>${p.unit}</small>`;
+  else v = `${pr.value.toFixed(pr.o.product === 'ice-thickness' ? 2 : pr.o.product === 'ice-temp' ? 1 : 0)}<small>${p.unit}</small>`;
   const level = p.kind === 'vectors' && pr.vector ? ` · ${p.classes[pr.vector.level].label.split(' · ')[0]}` : '';
   return `<div class="probe__v">${v}</div><div class="probe__ll">${lonLat(pr.lon, pr.lat)}${level}</div>`;
 }
-const product0 = (id) => (id === 'snow-depth' ? 'No snow' : id === 'sic' ? 'Open water' : 'Open water');
+const product0 = (id) => (id === 'snow-depth' ? 'No snow' : 'Open water');
 
-function sparkline(canvas, values, { current = null, med = null, gaps = [], color = '#2b6de8', fill = true, axis = false } = {}) {
+const SECOND = '#8a5cd6'; // the Antarctic, when both poles share a chart
+function sparkline(canvas, values, { current = null, med = null, gaps = [], color = '#2b6de8', fill = true, axis = false, extra = null } = {}) {
   const r = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
@@ -237,7 +244,8 @@ function sparkline(canvas, values, { current = null, med = null, gaps = [], colo
   const W = r.width, H = r.height, padY = axis ? 22 : 6, padB = axis ? 22 : 4;
   const vals = values.filter((v) => v != null);
   if (!vals.length) return;
-  const all = med ? vals.concat(med.filter((v) => v != null)) : vals;
+  let all = med ? vals.concat(med.filter((v) => v != null)) : vals;
+  if (extra) all = all.concat(extra.filter((v) => v != null));
   let lo = Math.min(...all), hi = Math.max(...all);
   if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
   const pad = (hi - lo) * 0.18; lo -= pad; hi += pad;
@@ -268,6 +276,17 @@ function sparkline(canvas, values, { current = null, med = null, gaps = [], colo
   let pen = false;
   pts.forEach((p) => { if (!p) { pen = false; return; } if (pen) ctx.lineTo(p[0], p[1]); else { ctx.moveTo(p[0], p[1]); pen = true; } });
   ctx.stroke();
+  if (extra) {
+    ctx.strokeStyle = SECOND; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    let pen2 = false;
+    extra.forEach((v, i) => { if (v == null) { pen2 = false; return; } if (pen2) ctx.lineTo(x(i), y(v)); else { ctx.moveTo(x(i), y(v)); pen2 = true; } });
+    ctx.stroke();
+    if (current != null && extra[current] != null) {
+      ctx.fillStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x(current), y(extra[current]), 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  }
   if (current != null && pts[current]) {
     ctx.fillStyle = '#fff'; ctx.strokeStyle = color; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(pts[current][0], pts[current][1], 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -309,7 +328,7 @@ function go(view, over = {}) {
 
 // ----- Today -----
 function mountToday(stage) {
-  const r = state.region;
+  const r = oneRegion();
   const d = new Date(DAYS[LAST]);
   const sicSrc = sourceOf('sic');
   const ice = metric({ product: 'sic', region: r, day: LAST, source: sicSrc });
@@ -318,7 +337,7 @@ function mountToday(stage) {
   const delayed = Object.keys(DELAYS).map(sourceLabel);
   const lead = `${regionLabel(r)} sea ice ${ice >= iceY ? 'grew' : 'shrank'} by ${fmt(Math.abs(ice - iceY) * 1000, 0)} thousand km² since yesterday and sits ${fmt(Math.abs(ice - med), 2)} M km² ${ice < med ? 'below' : 'above'} the 1991–2020 median.${delayed.length ? ` ${delayed.join(', ')} winds are running late.` : ''}`;
 
-  const cards = Object.keys(PRODUCTS).map((id) => {
+  const card = (id) => {
     const p = PRODUCTS[id];
     const src = sourceOf(id);
     const day = latestDay(src);
@@ -334,9 +353,17 @@ function mountToday(stage) {
         <span class="pcard__num num">${fmt(v, p.metric.digits)}<small>${p.metric.unit}</small></span>
         <span class="pcard__delta">${p.metric.label} · <b class="num">${signed(delta, p.metric.digits)}</b> since ${fmtDay(day - 1)}</span>
       </span>
-      <span class="pcard__foot"><span class="chip" style="box-shadow:none;padding:0;height:auto">${dotFor(st.kind)} <span class="mono">${st.kind === 'warn' ? `Delayed · showing ${fmtDay(day)}` : `${fmtDay(day)} · 06:00 UTC`}</span></span><span class="mono" style="color:var(--ink-2)">Open →</span></span>
+      <span class="pcard__foot"><span class="chip" style="box-shadow:none;padding:0;height:auto">${dotFor(st.kind)} <span class="mono">${st.kind === 'warn' ? `Delayed · showing ${fmtDay(day)}` : `${fmtDoy(day)} · 06:00 UTC`}</span></span><span class="mono" style="color:var(--ink-2)">Open →</span></span>
     </button>`;
-  }).join('');
+  };
+  // The three doors of the original platform: Snow, Sea ice, Polar winds, each with what it holds.
+  const groups = GROUPS.map((g) => `<section class="tgroup" aria-labelledby="tg-${g.id}">
+      <div class="tgroup__head">
+        <h2 id="tg-${g.id}" class="tgroup__title">${g.label}</h2>
+        <p class="tgroup__blurb">${g.blurb}</p>
+      </div>
+      <div class="cards">${productsIn(g.id).map(card).join('')}</div>
+    </section>`).join('');
 
   const pipeline = Object.keys(SOURCES).map((s) => {
     const st = DELAYS[s] ? 'warn' : GAPS[s] ? 'gap' : 'ok';
@@ -347,14 +374,14 @@ function mountToday(stage) {
   stage.innerHTML = `
     <header class="head">
       <div>
-        <p class="head__kicker mono">${WEEKDAYS[d.getUTCDay()]}, ${fmtDate(LAST)}</p>
+        <p class="head__kicker mono">${WEEKDAYS[d.getUTCDay()]}, ${fmtDate(LAST)} · ${fmtDoy(LAST)}</p>
         <h1 class="head__title">Today at the poles</h1>
         <p class="head__lead">${lead}</p>
       </div>
       <div class="head__tools">${regionSeg(r)}</div>
     </header>
     <div class="today">
-      <section class="cards" aria-label="Products">${cards}</section>
+      <div class="tgroups">${groups}</div>
       <div class="side">
         <section class="card panel">
           <div class="panel__head"><span class="mono">Saved views</span><span class="mono">${savedViews().length}</span></div>
@@ -375,19 +402,42 @@ function mountToday(stage) {
 }
 
 // ----- Explore -----
+// One product, on one or both poles, on one day. From the original platform it keeps the
+// parameter switch (SIC, THK, AGE, IST, MOT as tabs under the title), the satellite choice on show
+// beside the map rather than in a menu, both poles side by side, days of the year, and the image
+// toolbar (zoom, download, share, full screen); from the redesign, the live timeline, read-outs,
+// provenance and missing-data states.
 function mountExplore(stage) {
   const p = P();
   const src = sourceOf();
   const group = GROUPS.find((g) => g.id === p.group).label;
+  const both = state.region === 'both';
+  const regions = both ? ['arctic', 'antarctic'] : [state.region];
+  const tabs = siblings();
+  const pane = (r) => `<div class="mappane" data-pane="${r}">
+      <canvas role="img" aria-label="${p.name}, ${regionLabel(r)}"></canvas>
+      ${both ? `<span class="chip chip--glass mappane__label"><span class="dot" style="background:${r === 'arctic' ? 'var(--accent)' : SECOND};box-shadow:none"></span>${regionLabel(r)}</span>` : ''}
+    </div>`;
+  const srcRow = (s) => {
+    const st = DELAYS[s] ? 'warn' : gapNote(s, state.day) ? 'gap' : 'ok';
+    const note = DELAYS[s] ? 'Running about 6 h late' : gapNote(s, state.day) ? `No data on ${fmtDay(state.day)}` : SOURCES[s].note ?? `${SOURCES[s].algorithm} · latency ${SOURCES[s].latency}`;
+    return `<button class="srcpick" role="radio" aria-checked="${s === src}" data-usesource="${s}">
+      ${dotFor(st)}<span><b>${sourceLabel(s)}</b><small>${note}</small></span><span class="srcpick__tick" aria-hidden="true">${ICON.check}</span>
+    </button>`;
+  };
+
   stage.innerHTML = `
     <header class="head">
       <div>
-        <p class="head__kicker mono">${group} · ${sourceLabel(src)} · ${p.cadence}</p>
+        <p class="head__kicker mono">${group} · ${p.cadence}</p>
         <h1 class="head__title">${p.name}</h1>
+        ${tabs.length > 1 ? `<div class="params" role="tablist" aria-label="Parameter">${tabs.map((id) => {
+          const t = PRODUCTS[id];
+          return `<button role="tab" class="param" data-param="${id}" aria-selected="${id === state.product}">${t.code ? `<span class="param__code">${t.code}</span>` : ''}${t.tab ?? t.name}</button>`;
+        }).join('')}</div>` : ''}
       </div>
       <div class="head__tools">
-        ${regionSeg(state.region)}
-        ${sourceSelect(state.product, src)}
+        ${regionSeg(state.region, { both: true })}
         ${paletteSelect()}
         <button class="pill pill--icon" data-save title="Save this view">${ICON.bookmark}<span class="visually-hidden">Save view</span></button>
         <button class="pill" data-go="compare">${ICON.compare}Compare</button>
@@ -395,13 +445,17 @@ function mountExplore(stage) {
       </div>
     </header>
     <div class="explore">
-      <div class="card mapcard" data-mapcard>
-        <canvas role="img" aria-label="${p.name}, ${regionLabel(state.region)}" data-map></canvas>
+      <div class="card mapcard ${both ? 'mapcard--both' : ''}" data-mapcard>
+        <div class="mappanes">${regions.map(pane).join('')}</div>
         <div class="mapcard__tl" data-status></div>
         <div class="mapcard__tr">
           <button data-zoom="in" title="Zoom in">${ICON.plus}</button>
           <button data-zoom="out" title="Zoom out">${ICON.minus}</button>
           <button data-zoom="fit" title="Fit the map (double-click)">${ICON.fit}</button>
+          <span class="mapcard__sep" aria-hidden="true"></span>
+          <button data-download title="Download this map as a figure">${ICON.download}</button>
+          <button data-share title="Share">${ICON.share}</button>
+          <button data-fullscreen title="Full screen">${ICON.expand}</button>
           <button data-details title="Data details">${ICON.info}</button>
         </div>
         <div class="mapcard__bl" data-legend>${legendHTML(state.product, state.palette)}</div>
@@ -411,10 +465,9 @@ function mountExplore(stage) {
       <aside class="inspector">
         <section class="card panel" data-stat></section>
         <section class="card panel">
-          <div class="panel__head"><span class="mono">Source</span>${dotFor(statusOf(src).kind)}</div>
-          <dl class="facts">
-            <div><dt>Satellite</dt><dd>${SOURCES[src].platform}</dd></div>
-            <div><dt>Instrument</dt><dd>${SOURCES[src].instrument}</dd></div>
+          <div class="panel__head"><span class="mono">${p.sources.length > 1 ? 'Satellite and instrument' : 'Source'}</span><span class="mono">${p.sources.length}</span></div>
+          <div class="srcpicks" role="radiogroup" aria-label="Satellite and instrument">${p.sources.map(srcRow).join('')}</div>
+          <dl class="facts" style="margin-top:12px">
             <div><dt>Algorithm</dt><dd>${SOURCES[src].algorithm}</dd></div>
             <div><dt>Resolution</dt><dd>${RESOLUTION[SOURCES[src].instrument]}</dd></div>
             <div><dt>Latency</dt><dd>${SOURCES[src].latency}</dd></div>
@@ -440,27 +493,33 @@ function mountExplore(stage) {
       </div>
     </div>`;
 
-  const canvas = $('[data-map]', stage);
-  const probe = $('[data-probe]', stage);
   const card = $('[data-mapcard]', stage);
-  const map = new MapView(canvas, {
-    view: exploreView,
-    onProbe: (pr, x, y) => {
-      if (!pr) { probe.hidden = true; return; }
-      probe.hidden = false;
-      probe.innerHTML = probeHTML(pr);
-      probe.style.left = `${Math.min(x, card.clientWidth - 190)}px`;
-      probe.style.top = `${Math.min(y, card.clientHeight - 80)}px`;
-    },
+  const probe = $('[data-probe]', stage);
+  const maps = regions.map((r) => {
+    const paneEl = $(`[data-pane="${r}"]`, stage);
+    const m = new MapView($('canvas', paneEl), {
+      view: exploreView,
+      onProbe: (pr, x, y) => {
+        if (!pr) { probe.hidden = true; return; }
+        probe.hidden = false;
+        probe.innerHTML = probeHTML(pr);
+        const off = paneEl.offsetLeft;
+        probe.style.left = `${Math.min(off + x, card.clientWidth - 190)}px`;
+        probe.style.top = `${Math.min(y, card.clientHeight - 80)}px`;
+      },
+    });
+    m.region = r;
+    m.onView = () => { card.classList.toggle('is-zoomed', exploreView.k > 1); syncHash(); };
+    return m;
   });
-  map.onView = () => { card.classList.toggle('is-zoomed', exploreView.k > 1); syncHash(); };
   card.classList.toggle('is-zoomed', exploreView.k > 1);
 
-  // The headline numbers, and the timeline drawn with them.
-  const base = here({ day: 0 });
-  const vals = series(base);
-  const med = state.product === 'sic' ? DAYS.map((_, d) => median('sic', state.region, d)) : null;
-  const gaps = DAYS.map((_, d) => d).filter((d) => noData({ ...base, day: d }));
+  // The headline numbers for each pole shown, and the timeline drawn with them.
+  const seriesFor = (r) => series(here({ day: 0, region: r }));
+  const vals = seriesFor(regions[0]);
+  const vals2 = both ? seriesFor('antarctic') : null;
+  const med = state.product === 'sic' && !both ? DAYS.map((_, d) => median('sic', regions[0], d)) : null;
+  const gaps = DAYS.map((_, d) => d).filter((d) => noData(here({ day: d })));
 
   const drawTrack = () => {
     const tc = $('[data-trackcanvas]', stage);
@@ -471,10 +530,6 @@ function mountExplore(stage) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const W = r.width, H = r.height - 18;
     const x = (i) => 6 + (i / LAST) * (W - 12);
-    const nums = vals.filter((v) => v != null);
-    const lo = Math.min(...nums), hi = Math.max(...nums);
-    const y = (v) => 8 + (1 - (v - lo) / (hi - lo || 1)) * (H - 22);
-    // Gaps.
     gaps.forEach((i) => {
       ctx.save();
       ctx.beginPath(); ctx.rect(x(i) - 5, 2, 10, H - 2); ctx.clip();
@@ -482,17 +537,24 @@ function mountExplore(stage) {
       for (let k = -H; k < 20; k += 4) { ctx.beginPath(); ctx.moveTo(x(i) - 5 + k, H); ctx.lineTo(x(i) - 5 + k + H, 0); ctx.stroke(); }
       ctx.restore();
     });
-    // The product's number over the month: a soft wave, like a seismograph of change.
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, 'rgba(43,109,232,0.18)'); g.addColorStop(1, 'rgba(43,109,232,0.02)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x(0), H);
-    vals.forEach((v, i) => { if (v != null) ctx.lineTo(x(i), y(v)); });
-    ctx.lineTo(x(LAST), H); ctx.fill();
-    ctx.strokeStyle = 'rgba(43,109,232,0.85)'; ctx.lineWidth = 1.4; ctx.beginPath();
-    let pen = false;
-    vals.forEach((v, i) => { if (v == null) { pen = false; return; } if (pen) ctx.lineTo(x(i), y(v)); else { ctx.moveTo(x(i), y(v)); pen = true; } });
-    ctx.stroke();
-    // Day ticks and labels.
+    // Each pole's number over the month, as a soft wave scaled to itself: the shape is the change.
+    const wave = (series_, rgb) => {
+      const nums = series_.filter((v) => v != null);
+      if (!nums.length) return;
+      const lo = Math.min(...nums), hi = Math.max(...nums);
+      const y = (v) => 8 + (1 - (v - lo) / (hi - lo || 1)) * (H - 22);
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, `rgba(${rgb},0.16)`); g.addColorStop(1, `rgba(${rgb},0.02)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x(0), H);
+      series_.forEach((v, i) => { if (v != null) ctx.lineTo(x(i), y(v)); });
+      ctx.lineTo(x(LAST), H); ctx.fill();
+      ctx.strokeStyle = `rgba(${rgb},0.85)`; ctx.lineWidth = 1.4; ctx.beginPath();
+      let pen = false;
+      series_.forEach((v, i) => { if (v == null) { pen = false; return; } if (pen) ctx.lineTo(x(i), y(v)); else { ctx.moveTo(x(i), y(v)); pen = true; } });
+      ctx.stroke();
+    };
+    wave(vals, '43,109,232');
+    if (vals2) wave(vals2, '138,92,214');
     ctx.fillStyle = '#c3c8ce';
     for (let i = 0; i <= LAST; i += 1) ctx.fillRect(x(i) - 0.5, H - (i % 5 === 4 || i === 0 ? 7 : 4), 1, i % 5 === 4 || i === 0 ? 7 : 4);
     ctx.fillStyle = '#8a929b'; ctx.font = '500 10.5px "Geist Mono", monospace'; ctx.textBaseline = 'top';
@@ -515,15 +577,12 @@ function mountExplore(stage) {
   track.addEventListener('pointerup', () => { scrubbing = false; });
 
   const update = () => {
+    maps.forEach((m) => m.set({ a: here({ region: m.region }) }));
     const o = here();
-    map.set({ a: o });
-    // Handle.
-    const handle = $('[data-handle]', stage);
-    handle.style.left = `calc(6px + ${(state.day / LAST)} * (100% - 12px))`;
-    $('[data-handlelabel]', stage).textContent = state.day === LAST ? `TODAY · ${fmtDay(state.day).toUpperCase()}` : fmtDay(state.day).toUpperCase();
-    track.setAttribute('aria-valuenow', state.day); track.setAttribute('aria-valuetext', fmtDate(state.day));
+    $('[data-handle]', stage).style.left = `calc(6px + ${(state.day / LAST)} * (100% - 12px))`;
+    $('[data-handlelabel]', stage).textContent = `${state.day === LAST ? 'TODAY · ' : ''}${fmtDay(state.day).toUpperCase()} · ${fmtDoy(state.day).toUpperCase()}`;
+    track.setAttribute('aria-valuenow', state.day); track.setAttribute('aria-valuetext', `${fmtDate(state.day)}, ${fmtDoy(state.day)}`);
     $('[data-play]', stage).innerHTML = state.playing ? ICON.pause : ICON.play;
-    // Status chip.
     const st = statusOf(sourceOf(), state.day);
     $('[data-status]', stage).innerHTML = `<span class="chip chip--glass">${dotFor(st.kind)}<span>${st.text}</span></span>${exploreView.k > 1 ? `<span class="chip chip--glass"><span class="mono">Zoom ${exploreView.k.toFixed(1)}×</span></span>` : ''}`;
     // Missing data: say what happened, and where to go instead.
@@ -534,33 +593,51 @@ function mountExplore(stage) {
       const delayed = DELAYS[sourceOf()] && state.day === LAST;
       const alt = P().sources.find((s) => s !== sourceOf() && !DELAYS[s] && !gapNote(s, state.day));
       empty.innerHTML = `<span class="tag ${delayed ? 'tag--warn' : 'tag--plain'}">${delayed ? 'Delayed' : 'Data gap'}</span>
-        <h3>${delayed ? `Today’s ${sourceLabel(sourceOf())} pass hasn’t landed yet` : `No data for ${fmtDate(state.day)}`}</h3>
+        <h3>${delayed ? `Today’s ${sourceLabel(sourceOf())} pass hasn’t landed yet` : `No data for ${fmtDate(state.day)}, ${fmtDoy(state.day)}`}</h3>
         <p>${esc(gap)}</p>
         <div class="empty__row">
           ${delayed ? `<button class="pill pill--white" data-step="-1">Show yesterday</button>` : `<button class="pill pill--white" data-step="-1">${ICON.prev}Previous day</button><button class="pill pill--white" data-step="1">Next day${ICON.next}</button>`}
           ${alt ? `<button class="pill pill--dark" data-usesource="${alt}">Use ${sourceLabel(alt)}</button>` : ''}
         </div>`;
     }
+    // The satellite list: which ones have data on this day.
+    $$('.srcpick', stage).forEach((b) => {
+      const s = b.dataset.usesource;
+      const kind = DELAYS[s] && state.day === LAST ? 'warn' : gapNote(s, state.day) ? 'gap' : 'ok';
+      b.querySelector('.dot').className = `dot ${kind === 'warn' ? 'dot--warn' : kind === 'gap' ? 'dot--gap' : ''}`;
+      b.querySelector('small').textContent = kind === 'warn' ? 'Running about 6 h late' : kind === 'gap' ? `No data on ${fmtDay(state.day)}` : SOURCES[s].note ?? `${SOURCES[s].algorithm} · latency ${SOURCES[s].latency}`;
+    });
     // The headline numbers.
-    const v = vals[state.day];
-    const prevDay = vals[state.day - 1];
-    const week = vals[state.day - 7];
     const m = P().metric;
-    const medNow = state.product === 'sic' ? median('sic', state.region, state.day) : null;
-    const deltaRow = (label, ref) => {
+    const row = (label, v, ref) => {
       const dd = v != null && ref != null ? v - ref : null;
       return `<div class="delta"><span>${label}</span><b class="num ${dd > 0 ? 'up' : dd < 0 ? 'down' : ''}">${signed(dd, m.digits)} ${m.unit}</b></div>`;
     };
-    $('[data-stat]', stage).innerHTML = `
-      <div class="panel__head"><span class="mono">${m.label} · ${regionLabel(state.region)}</span><span class="mono">${fmtDay(state.day)}</span></div>
-      <div class="stat__value num">${fmt(v, m.digits)}<small>${m.unit}</small></div>
-      <div class="deltas">
-        ${deltaRow('Since the day before', prevDay)}
-        ${deltaRow('Since a week before', week)}
-        ${medNow != null ? deltaRow('Against the 1991–2020 median', medNow) : ''}
-      </div>
-      <canvas class="spark" data-spark aria-hidden="true"></canvas>`;
-    sparkline($('[data-spark]', stage), vals, { current: state.day, med, gaps });
+    if (both) {
+      const pole = (r, series_, color) => `<div class="pole">
+          <span class="pole__name"><span class="dot" style="background:${color};box-shadow:none"></span>${regionLabel(r)}</span>
+          <span class="pole__value num">${fmt(series_[state.day], m.digits)}<small>${m.unit}</small></span>
+          ${row('Since the day before', series_[state.day], series_[state.day - 1])}
+        </div>`;
+      $('[data-stat]', stage).innerHTML = `
+        <div class="panel__head"><span class="mono">${m.label}</span><span class="mono">${fmtDoy(state.day)}</span></div>
+        <div class="poles">${pole('arctic', vals, 'var(--accent)')}${pole('antarctic', vals2, SECOND)}</div>
+        <canvas class="spark" data-spark aria-hidden="true"></canvas>`;
+      sparkline($('[data-spark]', stage), vals, { current: state.day, gaps, extra: vals2, fill: false });
+    } else {
+      const v = vals[state.day];
+      const medNow = state.product === 'sic' ? median('sic', regions[0], state.day) : null;
+      $('[data-stat]', stage).innerHTML = `
+        <div class="panel__head"><span class="mono">${m.label} · ${regionLabel(regions[0])}</span><span class="mono">${fmtDoy(state.day)}</span></div>
+        <div class="stat__value num">${fmt(v, m.digits)}<small>${m.unit}</small></div>
+        <div class="deltas">
+          ${row('Since the day before', v, vals[state.day - 1])}
+          ${row('Since a week before', v, vals[state.day - 7])}
+          ${medNow != null ? row('Against the 1991–2020 median', v, medNow) : ''}
+        </div>
+        <canvas class="spark" data-spark aria-hidden="true"></canvas>`;
+      sparkline($('[data-spark]', stage), vals, { current: state.day, med, gaps });
+    }
   };
 
   const ro = new ResizeObserver(drawTrack);
@@ -568,8 +645,10 @@ function mountExplore(stage) {
   update();
   return {
     update,
-    map,
-    destroy() { map.destroy(); ro.disconnect(); },
+    map: maps[0],
+    maps,
+    card,
+    destroy() { maps.forEach((m) => m.destroy()); ro.disconnect(); },
   };
 }
 
@@ -586,7 +665,7 @@ function mountCompare(stage) {
     const s = c[k];
     return `<div class="card slot">
       <span class="slot__tag ${k === 'b' ? 'slot__tag--b' : ''}">${k.toUpperCase()}</span>
-      <label class="select"><span class="visually-hidden">Day for ${k.toUpperCase()}</span><select data-cday="${k}">${DAYS.map((_, d) => `<option value="${d}" ${s.day === d ? 'selected' : ''}>${d === LAST ? `Today · ${fmtDay(d)}` : fmtDate(d)}${noData({ product: state.product, region: s.region, day: d, source: slotSrc(s) }) ? ' · no data' : ''}</option>`).reverse().join('')}</select></label>
+      <label class="select"><span class="visually-hidden">Day for ${k.toUpperCase()}</span><select data-cday="${k}">${DAYS.map((_, d) => `<option value="${d}" ${s.day === d ? 'selected' : ''}>${d === LAST ? `Today · ${fmtDay(d)}` : fmtDate(d)} · ${fmtDoy(d)}${noData({ product: state.product, region: s.region, day: d, source: slotSrc(s) }) ? ' · no data' : ''}</option>`).reverse().join('')}</select></label>
       <div class="seg" role="group" aria-label="Region for ${k.toUpperCase()}">${Object.entries(REGIONS).map(([id, r]) => `<button data-cregion="${k}:${id}" aria-pressed="${s.region === id}" ${single && k === 'b' ? 'disabled title="Swipe and difference compare one region"' : ''}>${r.label}</button>`).join('')}</div>
       ${p.sources.length > 1 ? `<label class="select"><span class="visually-hidden">Source for ${k.toUpperCase()}</span><select data-csource="${k}">${p.sources.map((src) => `<option value="${src}" ${slotSrc(s) === src ? 'selected' : ''}>${sourceLabel(src)}</option>`).join('')}</select></label>` : `<span class="chip">${sourceLabel(slotSrc(s))}</span>`}
     </div>`;
@@ -698,7 +777,7 @@ function mountHistory(stage) {
   const base = here({ day: 0 });
   const vals = series(base);
   const gaps = DAYS.map((_, d) => d).filter((d) => noData({ ...base, day: d }));
-  const med = state.product === 'sic' ? DAYS.map((_, d) => median('sic', state.region, d)) : null;
+  const med = state.product === 'sic' ? DAYS.map((_, d) => median('sic', oneRegion(), d)) : null;
   const m = p.metric;
   const first = vals.find((v) => v != null), last = [...vals].reverse().find((v) => v != null);
   stage.innerHTML = `
@@ -706,9 +785,9 @@ function mountHistory(stage) {
       <div>
         <p class="head__kicker mono">${p.name} · ${sourceLabel(src)}</p>
         <h1 class="head__title">History</h1>
-        <p class="head__lead">Thirty days of ${p.name.toLowerCase()} in the ${regionLabel(state.region)}: ${m.label.toLowerCase()} went from ${fmt(first, m.digits)} to ${fmt(last, m.digits)} ${m.unit}. Pick a day to open it.</p>
+        <p class="head__lead">Thirty days of ${p.name.toLowerCase()} in the ${regionLabel(oneRegion())}: ${m.label.toLowerCase()} went from ${fmt(first, m.digits)} to ${fmt(last, m.digits)} ${m.unit}. Pick a day to open it.</p>
       </div>
-      <div class="head__tools">${regionSeg(state.region)}${sourceSelect(state.product, src)}<button class="pill pill--dark" data-share>${ICON.share}Share</button></div>
+      <div class="head__tools">${regionSeg(oneRegion())}${sourceSelect(state.product, src)}<button class="pill pill--dark" data-share>${ICON.share}Share</button></div>
     </header>
     <div class="history">
       <section class="card chart">
@@ -720,6 +799,7 @@ function mountHistory(stage) {
         return `<button class="card tile ${gap ? 'tile--gap' : ''}" data-day="${d}" ${d === state.day ? 'aria-current="true"' : ''}>
           <canvas data-hthumb="${d}" aria-hidden="true"></canvas>
           <span class="tile__row"><b>${d === LAST ? 'Today' : fmtDay(d)}</b><span class="mono num">${gap ? 'No data' : `${fmt(vals[d], m.digits)} ${m.unit}`}</span></span>
+          <span class="tile__doy mono">${fmtDoy(d)}</span>
         </button>`;
       }).join('')}</section>
     </div>`;
@@ -888,6 +968,13 @@ document.addEventListener('click', async (e) => {
   }
   if (d.open) { state.product = d.open; state.day = latestDay(sourceOf()); return go('explore'); }
   if (d.region) { state.region = d.region; if (state.view !== 'explore') return render(); exploreView.k = 1; exploreView.x = 0; exploreView.y = 0; return render(); }
+  if (d.param) { state.product = d.param; state.day = Math.min(state.day, latestDay(sourceOf())); if (P().kind !== 'continuous') state.palette = 'auto'; return render(); }
+  if (d.fullscreen != null) {
+    const el = current?.card;
+    if (!el) return undefined;
+    if (document.fullscreenElement) return document.exitFullscreen();
+    return el.requestFullscreen?.();
+  }
   if (d.step) { stopPlay(); return setDay(state.day + Number(d.step)); }
   if (d.play != null) return state.playing ? stopPlay() : startPlay();
   if (d.mode) { state.mode = d.mode; state.dir = 1; $$('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === d.mode)); return undefined; }
@@ -953,7 +1040,7 @@ $('[data-search]').addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
-  if (e.target.closest('input, select, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if ((e.target instanceof Element && e.target.closest('input, select, textarea')) || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'Escape') return closeOverlays();
   if ($('[data-sheet]').classList.contains('is-open') || $('[data-drawer]').classList.contains('is-open')) return;
   const views = { 1: 'today', 2: 'explore', 3: 'compare', 4: 'history' };
@@ -963,7 +1050,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === ' ') { e.preventDefault(); return state.playing ? stopPlay() : startPlay(); }
   if (e.key === 'ArrowRight') { e.preventDefault(); stopPlay(); return setDay(state.day + 1); }
   if (e.key === 'ArrowLeft') { e.preventDefault(); stopPlay(); return setDay(state.day - 1); }
-  if (e.key === 'r' || e.key === 'R') { state.region = state.region === 'arctic' ? 'antarctic' : 'arctic'; exploreView.k = 1; exploreView.x = 0; exploreView.y = 0; return render(); }
+  if (e.key === 'r' || e.key === 'R') { state.region = { arctic: 'antarctic', antarctic: 'both', both: 'arctic' }[state.region]; exploreView.k = 1; exploreView.x = 0; exploreView.y = 0; return render(); }
   if (e.key === 's' || e.key === 'S') return openShare();
   if (e.key === 'c' || e.key === 'C') return go('compare');
   return undefined;
