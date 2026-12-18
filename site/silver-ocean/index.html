@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Silver Ocean Design System — Aatisha Cyrill</title>
+  <meta name="description" content="How I built LifeLoop’s Silver Ocean Design System, from a PDF and a live product to a Figma component library, SCSS tokens and accessibility guidance.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Geist+Mono:wght@400;500&family=Geist:ital,wght@0,300..600;1,400..500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="page">
+  <div class="window page__window">
+    <header class="site-bar">
+      <a class="brand" href="/">Aatisha Cyrill</a>
+      <nav aria-label="Primary">
+        <ul class="nav-mono">
+          <li><a href="/#work" aria-current="page">Work</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/playground/">Playground</a></li>
+          <li><a href="/postcard/">Postcard</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="cs">
+      <header class="cs-hero cs-hero--compact" data-reveal>
+        <p class="cs-eyebrow"><a href="/#work">← Work</a> <span aria-hidden="true">/</span> LifeLoop</p>
+        <h1 class="cs-hero__title">Silver Ocean <em>Design System</em></h1>
+        <p class="cs-hero__lead">I built LifeLoop’s Figma component library, SCSS tokens and documentation site. One detail shaped how I organized color: three border colors were doing four different jobs.</p>
+
+        <dl class="cs-facts">
+          <div><dt>Company</dt><dd>LifeLoop</dd></div>
+          <div><dt>Role</dt><dd>UI/UX Systems Designer</dd></div>
+          <div><dt>Year</dt><dd>2026</dd></div>
+          <div><dt>Status</dt><dd>In progress</dd></div>
+        </dl>
+
+        <figure class="cs-media cs-media--hero">
+          <img class="silver-cover" src="/assets/silver-ocean/cover.svg" alt="Illustration of a button specification, its interaction states and the color tokens behind them" width="1440" height="810">
+          <figcaption>The token names come from Silver Ocean. I’ve redrawn the components and used illustrative colors to keep LifeLoop’s product screens private.</figcaption>
+        </figure>
+      </header>
+
+      <div class="cs-body">
+        <nav class="cs-index" aria-label="Case study sections">
+          <ol>
+            <li><a href="#context">Context</a></li>
+            <li><a href="#problem">Problem</a></li>
+            <li><a href="#solution">Solution</a></li>
+            <li><a href="#impact">Impact</a></li>
+          </ol>
+        </nav>
+
+        <div class="cs-flow">
+          <section class="cs-section" id="context" aria-labelledby="context-title" data-reveal>
+            <p class="cs-label">01 · Context</p>
+            <h2 class="cs-title" id="context-title">What needed to stay familiar.</h2>
+            <p class="cs-text">LifeLoop connects residents, staff and families in senior living communities. Residents check their daily schedules. Staff scan dense tables during a shift. Both rely on familiar visual cues.</p>
+            <p class="cs-text cs-text--after">When I joined in March 2026 as the sole designer on Silver Ocean, I inherited a PDF style guide and a working product. I could refine the interface, but I wanted to keep the brand colors and preserve how many rows staff could see at once.</p>
+          </section>
+
+          <section class="cs-section" id="problem" aria-labelledby="problem-title" data-reveal>
+            <p class="cs-label">02 · Problem</p>
+            <h2 class="cs-title" id="problem-title">Does the teal border mean selected or focused?</h2>
+            <p class="cs-text">Select a filter, then press Tab. The filter should still look selected, but keyboard focus should move to the next control. The PDF showed the color. It didn’t describe that transition, and there was no shared component or token to look up.</p>
+            <ul class="cs-people silver-questions">
+              <li>
+                <svg viewBox="0 0 240 104" aria-hidden="true">
+                  <g fill="white" stroke="#9257dc" stroke-width="1.5">
+                    <rect x="60" y="21" width="120" height="62" stroke-dasharray="4 3"/>
+                    <path d="M56 17h8v8h-8zM176 17h8v8h-8zM56 79h8v8h-8zM176 79h8v8h-8z"/>
+                    <rect x="80" y="38" width="28" height="28" rx="6" stroke="#74839c" stroke-width="2"/>
+                    <rect x="132" y="38" width="28" height="28" rx="6" fill="#19778b" stroke="none"/>
+                    <path d="m139 52 5 5 9-10" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                  </g>
+                  <path d="m151 61 9 30 6-11 13-3z" fill="#9257dc" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+                </svg>
+                <b>Product designer</b>
+                How do I show that a control is both selected and focused?
+              </li>
+              <li>
+                <svg viewBox="0 0 240 104" aria-hidden="true">
+                  <rect x="56" y="10" width="128" height="84" rx="10" fill="white" stroke="#ccd7de"/>
+                  <path d="M95 31h68M95 52h53M95 73h60" stroke="#ced9e4" stroke-width="5" stroke-linecap="round"/>
+                  <g fill="none" stroke="#08766a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m72 31 4 4 8-9m-12 26 4 4 8-9"/>
+                    <circle cx="78" cy="73" r="7" stroke-dasharray="3 4"/>
+                  </g>
+                </svg>
+                <b>Product manager</b>
+                What should stay visible after someone tabs away? How do we test it?
+              </li>
+              <li>
+                <svg viewBox="0 0 240 104" aria-hidden="true">
+                  <rect x="43" y="12" width="154" height="80" rx="10" fill="#1c304a"/>
+                  <path d="M58 26h20" stroke="#a5b9d6" stroke-width="5" stroke-dasharray="0 9" stroke-linecap="round"/>
+                  <g fill="#b8d8ff" font-family="monospace" font-size="13">
+                    <text x="58" y="46">:focus-visible {</text>
+                    <text x="74" y="64" fill="#8af0cc">outline: <tspan fill="#ffd295">?</tspan>;</text>
+                    <text x="58" y="80">}</text>
+                  </g>
+                </svg>
+                <b>Engineer</b>
+                If I darken the focus ring, should selected filters change too?
+              </li>
+            </ul>
+          </section>
+
+          <section class="cs-section" id="solution" aria-labelledby="solution-title" data-reveal>
+            <p class="cs-label">03 · Solution</p>
+            <h2 class="cs-title" id="solution-title">I gave selection and focus separate tokens.</h2>
+            <p class="cs-text">I used the browser inspector to compare controls at rest, on hover, when selected and during keyboard navigation. I found three border colors. Selection and focus shared the same teal, but selection persists while focus moves. I kept the color and split the two behaviors in Figma.</p>
+
+            <h3 class="cs-subtitle">How a color reaches a component</h3>
+            <dl class="cs-decision__why">
+              <div>
+                <dt>01 · Brand</dt>
+                <dd><b>Which shade?</b> I built 90 base color tokens: eight ramps of 11 stops from 50 (lightest) to 950 (darkest), plus white and black. <code>teal/600</code> names just the shade.</dd>
+              </div>
+              <div>
+                <dt>02 · Alias</dt>
+                <dd><b>What does it mean?</b> I gave each ramp a role. Teal became primary, so <code>primary/600</code> references <code>teal/600</code>. This is where I’d change the primary palette.</dd>
+              </div>
+              <div>
+                <dt>03 · Mapped</dt>
+                <dd><b>Where does it go?</b> I grouped uses under Text, Icon, Surface and Border. Components bind only to this layer. The button fill uses <code>surface/action</code>, which points to <code>primary/600</code>.</dd>
+              </div>
+            </dl>
+            <div class="cs-gallery silver-samples">
+              <figure>
+                <img src="/assets/silver-ocean/tokens.svg" alt="The 600 stop on the teal ramp feeds primary/600, then surface/action, then the Add item button’s fill." width="480" height="456" loading="lazy">
+                <figcaption>The label and plus sign sit on the same fill but use separate tokens: <code>text/on-dark</code> and <code>icon/on-dark</code>.</figcaption>
+              </figure>
+              <figure>
+                <img src="/assets/silver-ocean/button.svg" alt="An illustrated Figma properties panel for a primary button with a leading plus icon and an 8-pixel gap before its label" width="480" height="456" loading="lazy">
+                <figcaption>At default size, a 20 px icon sits beside a 16 px label with a 24 px line height. The icon is optional in Figma.</figcaption>
+              </figure>
+            </div>
+
+            <p class="cs-text cs-text--after">Spacing needed only two layers. I mapped gaps directly to a scale based on 8 px. The icon gap uses <code>spacing/100</code>, or 100% of that base. <code>spacing/50</code> gives me 4 px. For border widths I kept one layer and documented when to use each width.</p>
+
+            <h3 class="cs-subtitle">What I handed to engineering</h3>
+            <p class="cs-text">I mirrored the three Figma color collections in separate SCSS files. A single entry point lets engineers use <code>tokens.$border-focus</code> without importing the palette or looking up a hex value.</p>
+            <table class="silver-bindings">
+              <caption class="visually-hidden">Border states, their mapped tokens in Figma and SCSS, and the alias each references</caption>
+              <thead>
+                <tr><th scope="col">State</th><th scope="col">Figma / SCSS</th><th scope="col">Alias</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">At rest</th>
+                  <td><code>border/default</code> <code>$border-default</code></td>
+                  <td><code>neutral/300</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Hover</th>
+                  <td><code>border/hover</code> <code>$border-hover</code></td>
+                  <td><code>primary/900</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Selected</th>
+                  <td><code>border/active</code> <code>$border-active</code></td>
+                  <td><code>primary/600</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Keyboard focus</th>
+                  <td><code>border/focus</code> <code>$border-focus</code></td>
+                  <td><code>primary/600</code></td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="cs-text cs-text--after">If a focus ring needs more contrast, I can point <code>border/focus</code> to a darker stop. Changing <code>primary/600</code> instead would also darken selected filters and primary buttons.</p>
+
+            <h3 class="cs-subtitle">Where the table broke the rule</h3>
+            <p class="cs-text">In my WCAG 2.1 AA audit of the Figma table, I found no focus state on the checkboxes or pagination controls. I rebuilt them as standalone components with a 2 px ring outside the control, following the icon button pattern. That leaves the checkmark or current page visible inside the ring.</p>
+            <p class="cs-text cs-text--after">I specified the hit area separately. The checkbox is 20 × 20 px. The 48 × 48 px cell only counts as the target if clicking anywhere in it toggles the checkbox.</p>
+          </section>
+
+          <section class="cs-section" id="impact" aria-labelledby="impact-title" data-reveal>
+            <p class="cs-label">04 · Impact</p>
+            <h2 class="cs-title" id="impact-title">The page indicator went from 1.1:1 to 3.2:1.</h2>
+            <p class="cs-text">A pale fill alone barely distinguished the current page from its surroundings. I added a border to clear the 3:1 threshold for a non-text indicator. Table text already passed, but the stronger color disappeared when rows were selected. I applied the same text token to the unchecked, checked and partially selected variants.</p>
+            <table class="silver-audit">
+              <caption>Table audit in Figma · Approximate contrast ratios</caption>
+              <thead>
+                <tr><th scope="col">WCAG 2.1 AA</th><th scope="col">Before</th><th scope="col">After</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Current page <span>3:1 minimum</span></th>
+                  <td><span class="silver-page" aria-hidden="true">2</span>1.1:1</td>
+                  <td><span class="silver-page" aria-hidden="true">2</span>3.2:1</td>
+                </tr>
+                <tr>
+                  <th scope="row">Table text <span>4.5:1 minimum</span></th>
+                  <td><span class="silver-type" aria-hidden="true">Aa</span>5.5:1</td>
+                  <td><span class="silver-type" aria-hidden="true">Aa</span>10.9:1</td>
+                </tr>
+                <tr>
+                  <th scope="row">Keyboard focus <span>Visible indicator</span></th>
+                  <td><span class="silver-check" aria-hidden="true"></span>None</td>
+                  <td><span class="silver-check" aria-hidden="true"></span>2 px ring</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="cs-text cs-text--after">I published buttons, status labels, the table, checkboxes and pagination to the Figma library. The documentation site shows which token to use and how it resolves in SCSS. The table still needs its embedded controls replaced with the new library instances, and the Storybook handoff is pending.</p>
+            <p class="cs-text cs-text--after"><a class="btn-pill btn-pill--dark" href="mailto:hello@aatishacyrill.com?subject=Silver%20Ocean%20Design%20System">Email me about Silver Ocean ↗</a></p>
+          </section>
+
+          <footer class="cs-end">
+            <a class="cs-end__link" href="/minds/"><span class="cs-label">Next case study</span><span>MINDS@UW <span class="cs-end__arrow" aria-hidden="true">→</span></span></a>
+          </footer>
+        </div>
+      </div>
+    </main>
+
+    <footer class="shore" role="contentinfo">
+      <div class="shore__scene" aria-hidden="true"></div>
+      <div class="shore__bar">
+        <p class="mono-label">© 2026 Aatisha Cyrill</p>
+        <a class="mono-label" href="#">Back to top ↑</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/js/about.js"></script>
+  <script type="module" src="/js/minds.js"></script>
+  <script type="module" src="/js/shells.js"></script>
+  <script type="module" src="/js/shore.js"></script>
+  <script type="module" src="/js/nav.js"></script>
+  <script type="module" src="/js/brand.js"></script>
+</body>
+</html>

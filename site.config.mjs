@@ -18,6 +18,7 @@ export default {
     about: { og: 'about', type: 'profile' },
     playground: { og: 'playground', type: 'website' },
     postcard: { og: 'postcard', type: 'website' },
+    'silver-ocean': { og: 'silver-ocean', type: 'article' },
     minds: { og: 'minds', type: 'article' },
     'myworker.ai': { og: 'myworker', type: 'article' },
     'amazon-shopbop': { og: 'shopbop', type: 'article' },

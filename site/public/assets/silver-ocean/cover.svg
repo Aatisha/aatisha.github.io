@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" fill="#152841" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <filter id="shadow" x="-25%" y="-25%" width="150%" height="165%">
+      <feDropShadow dy="18" stdDeviation="24" flood-color="#061c43" flood-opacity=".23"/>
+      <feDropShadow dy="3" stdDeviation="4" flood-color="#132b50" flood-opacity=".08"/>
+    </filter>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1.3" fill="#ccd8e4"/>
+    </pattern>
+    <clipPath id="scale"><rect width="408" height="48" rx="8"/></clipPath>
+    <g id="save">
+      <rect width="134" height="54" rx="9"/>
+      <text x="67" y="35" text-anchor="middle" font-size="22" font-weight="bold" fill="white">Save</text>
+    </g>
+    <g id="token">
+      <rect x="228" y="-26" width="180" height="40" rx="9" fill="#f2f5f9"/>
+      <rect x="240" y="-17" width="22" height="22" rx="5"/>
+    </g>
+  </defs>
+
+  <rect x="92" y="88" width="1020" height="634" rx="24" fill="white" filter="url(#shadow)"/>
+  <g transform="translate(138 112)">
+    <svg x="-6" y="-8" width="60" height="60" viewBox="0 0 209 209" fill="#013a53">
+      <path d="M100.521 27.1373C116.901 26.8566 133.15 32.2936 146.595 41.4605C167.616 55.7928 182.039 82.0941 181.224 107.577C179.948 107.316 179.097 107.068 177.78 106.981C177.765 103.844 177.533 100.791 177.202 97.6416C175.983 86.5946 171.384 75.1799 165.472 65.793C161.415 59.3505 154.461 51.923 148.486 47.2505C131.366 33.8651 111.24 28.7842 89.7558 31.4954C88.3605 31.7217 86.9703 31.9784 85.5865 32.2656C65.5718 36.5808 48.074 48.5839 36.8917 65.6692C28.3626 78.9524 24.0899 94.5042 24.6406 110.262C24.7119 112.688 24.9552 117.353 25.4474 119.605C24.3963 119.355 22.9398 119.155 21.845 118.964C21.2729 116.126 21.047 111.338 20.9805 108.36C20.1389 70.742 47.6459 36.6685 84.5181 28.8023C89.7156 27.6936 95.2475 27.2837 100.521 27.1373Z"/>
+      <path d="M121.605 82.6966C123.878 82.4467 127.818 82.8117 130.087 83.0613C111.118 89.3179 108.832 114.711 129.739 121.137C126.197 122.567 122.978 124.549 119.222 125.947C114.41 127.737 109.272 129.867 104.325 131.238C87.3193 135.948 72.4331 134.935 55.5515 131.207C48.6802 129.551 41.4909 127.88 34.5115 126.75C32.5285 126.428 30.9283 126.13 28.9758 125.62C32.8436 125.143 36.4103 125.19 40.2097 123.962C69.1096 114.623 89.9564 84.8715 121.605 82.6966Z"/>
+      <path d="M168.416 110.73C171.395 110.264 178.451 110.675 181.383 111.362C180.284 118.931 179.324 123.482 176.807 130.726C168.311 155.167 148.438 174.762 123.546 182.089C117.403 183.848 111.076 184.885 104.693 185.178C84.6132 186.13 63.933 179.088 49.0272 165.526C37.31 155.345 30.0727 143.721 24.8993 129.199C26.8809 129.578 29.3464 129.619 31.414 129.898C42.3471 131.376 52.8376 134.68 63.6802 136.651C81.9201 139.967 97.8805 137.568 115.01 130.956C119.944 129.092 124.775 126.968 129.485 124.594C141.569 118.434 154.819 112.115 168.416 110.73Z"/>
+    </svg>
+    <text x="66" y="31" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-size="27" letter-spacing="-.135" fill="#013a53">Silver Ocean Design System</text>
+    <text x="490" y="30" font-size="21" fill="#596c81">Foundations</text>
+    <text x="654" y="30" font-size="21" font-weight="bold" fill="#19778b">Components</text>
+    <path d="M652 66h132" stroke="#19778b" stroke-width="4"/>
+    <text x="833" y="30" font-size="21" fill="#596c81">Tokens</text>
+  </g>
+  <path d="M92 181h1020" stroke="#dfe6ed" stroke-width="2"/>
+  <text x="140" y="252" font-size="48" font-weight="bold" letter-spacing="-2">Button</text>
+  <text x="140" y="292" font-size="23" fill="#53657b">Use a button to trigger a single action.</text>
+  <rect x="140" y="326" width="910" height="150" rx="12" fill="#f6f9fd"/>
+  <rect x="140" y="326" width="910" height="150" rx="12" fill="url(#dots)"/>
+  <g transform="translate(178 371)" font-size="22" font-weight="bold">
+    <rect width="182" height="60" rx="10" fill="#19778b"/>
+    <path d="M26 30h22M37 19v22" stroke="white" stroke-width="3" stroke-linecap="round"/>
+    <text x="62" y="38" fill="white">Add item</text>
+    <rect x="202" width="144" height="60" rx="10" fill="white" stroke="#19778b" stroke-width="2"/>
+    <path d="m230 36 16-16 6 6-16 16-8 2zM242 24l6 6" stroke="#19778b" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <text x="266" y="38" fill="#19778b">Edit</text>
+    <g fill="#19778b">
+      <circle cx="383" cy="30" r="4"/><circle cx="396" cy="30" r="4"/><circle cx="409" cy="30" r="4"/>
+    </g>
+    <rect x="446" width="166" height="60" rx="10" fill="#be354f"/>
+    <path d="M472 22h24m-17 0v-5h10v5m-14 0 2 21h14l2-21m-12 5v11m6-11v11" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="510" y="38" fill="white">Delete</text>
+  </g>
+  <text x="140" y="545" font-size="28" font-weight="bold" letter-spacing="-.7">Interaction states</text>
+  <g transform="translate(144 580)">
+    <use href="#save" fill="#19778b"/>
+    <use href="#save" x="176" fill="#166175"/>
+    <rect x="345" y="-7" width="148" height="68" rx="15" stroke="#19778b" stroke-width="3" fill="none"/>
+    <use href="#save" x="352" fill="#19778b"/>
+    <rect x="528" width="134" height="54" rx="9" fill="#e2e8f0"/>
+    <g text-anchor="middle" fill="#53657b">
+      <text x="595" y="35" font-size="22" font-weight="bold">Save</text>
+      <g font-size="19">
+        <text x="67" y="91">Default</text>
+        <text x="243" y="91">Hover</text>
+        <text x="419" y="91">Focus</text>
+        <text x="595" y="91">Disabled</text>
+      </g>
+    </g>
+  </g>
+
+  <g transform="translate(856 212)">
+    <rect width="492" height="442" rx="22" fill="white" filter="url(#shadow)"/>
+    <g transform="translate(42 0)">
+      <path d="m0 50 13-13 13 13-13 13zM9 50l4-4 4 4-4 4z" fill="#854dd8" fill-rule="evenodd"/>
+      <text x="41" y="59" font-size="26" font-weight="bold" letter-spacing="-.7">Color variables</text>
+      <path d="M385 45h23m-23 10h23" stroke="#516177" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="400" cy="45" r="3.5" fill="#516177"/><circle cx="392" cy="55" r="3.5" fill="#516177"/>
+      <g transform="translate(0 90)" clip-path="url(#scale)">
+        <path fill="#ecf6f7" d="M0 0h408v48H0z"/>
+        <path fill="#d5ebee" d="M37 0h38v48H37z"/>
+        <path fill="#b3d7dd" d="M74 0h38v48H74z"/>
+        <path fill="#94c0c8" d="M111 0h38v48h-38z"/>
+        <path fill="#6baab7" d="M148 0h38v48h-38z"/>
+        <path fill="#408fa2" d="M185 0h38v48h-38z"/>
+        <path fill="#19778b" d="M222 0h38v48h-38z"/>
+        <path fill="#166175" d="M259 0h38v48h-38z"/>
+        <path fill="#105064" d="M296 0h38v48h-38z"/>
+        <path fill="#0b3e50" d="M333 0h38v48h-38z"/>
+        <path fill="#082b39" d="M370 0h38v48h-38z"/>
+      </g>
+      <g font-size="20" font-family="Consolas, monospace">
+        <g transform="translate(0 196)">
+          <use href="#token" fill="#19778b"/>
+          <text>surface/action</text><text x="272">primary/600</text>
+        </g>
+        <g transform="translate(0 260)">
+          <use href="#token" fill="#0b3e50"/>
+          <text>border/hover</text><text x="272">primary/900</text>
+        </g>
+        <g transform="translate(0 324)">
+          <use href="#token" fill="#be354f"/>
+          <text>surface/error</text><text x="272">danger/700</text>
+        </g>
+        <g transform="translate(0 388)">
+          <use href="#token" fill="#19778b"/>
+          <text>border/focus</text><text x="272">primary/600</text>
+        </g>
+      </g>
+      <path d="M0 222h408M0 286h408M0 350h408" stroke="#e2e8f0" stroke-width="1.5"/>
+    </g>
+  </g>
+  <g transform="translate(329 419)" fill="#7844cf">
+    <path d="M0 0 13 44l8-20 22-5z" stroke="white" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="28" y="33" width="115" height="42" rx="21"/>
+    <text x="85" y="61" font-size="21" font-weight="bold" fill="white" text-anchor="middle">Aatisha</text>
+  </g>
+</svg>

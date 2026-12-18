@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="456" viewBox="0 0 480 456" font-family="Arial, Helvetica, sans-serif" fill="#152841">
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1.2" fill="#c2d9dd"/>
+    </pattern>
+  </defs>
+  <rect width="480" height="456" fill="#eaf4f5"/>
+  <rect width="480" height="456" fill="url(#dots)"/>
+  <g transform="translate(120 76)">
+    <rect width="240" height="80" rx="12" fill="#19778b"/>
+    <path d="M32 40h32M48 24v32" stroke="white" stroke-width="4" stroke-linecap="round"/>
+    <text x="80" y="51" font-size="30" font-weight="bold" fill="white">Add item</text>
+    <g stroke="#b34551" stroke-width="1.5">
+      <path d="M64 16h16v48H64z" fill="#ffb1bb" stroke="none"/>
+      <path d="M64 16v-36M80 16v-36M64-14h16" fill="none"/>
+    </g>
+    <text x="72" y="-29" font-size="18" text-anchor="middle" fill="#962c4c">8 px gap</text>
+    <g stroke="#854dd8" fill="white" stroke-width="2">
+      <rect width="240" height="80" fill="none"/>
+      <path d="M-4-4h8v8h-8zM236-4h8v8h-8zM-4 76h8v8h-8zM236 76h8v8h-8z"/>
+    </g>
+  </g>
+  <g transform="translate(44 192)">
+    <rect width="392" height="230" rx="14" fill="white" stroke="#cedced"/>
+    <path d="m24 30 12-12 12 12-12 12z" fill="none" stroke="#854dd8" stroke-width="2.5"/>
+    <text x="63" y="37" font-size="20" font-weight="bold">Button</text>
+    <path d="M0 59h392" stroke="#e1e7ef"/>
+    <g font-size="18">
+      <text x="24" y="99">Variant</text>
+      <text x="24" y="148">Size</text>
+      <text x="24" y="197">Leading icon</text>
+      <g fill="#f0f3f8">
+        <rect x="166" y="73" width="202" height="38" rx="7"/>
+        <rect x="166" y="122" width="202" height="38" rx="7"/>
+      </g>
+      <text x="180" y="99">Primary</text>
+      <text x="180" y="148">Default</text>
+      <path d="m339 89 6 6 6-6m-12 49 6 6 6-6" fill="none" stroke="#53657b" stroke-width="2"/>
+    </g>
+    <rect x="166" y="178" width="43" height="24" rx="12" fill="#19778b"/>
+    <circle cx="197" cy="190" r="9" fill="white"/>
+  </g>
+</svg>

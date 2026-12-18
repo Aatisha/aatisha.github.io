@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="456" viewBox="0 0 480 456" font-family="Arial, Helvetica, sans-serif" fill="#152841">
+  <rect width="480" height="456" fill="#eaf4f5"/>
+  <g transform="translate(44 0)">
+    <text y="41" font-size="19" font-weight="bold">01 · Brand</text>
+    <text x="392" y="41" font-family="Consolas, monospace" font-size="18" text-anchor="end">teal/600</text>
+    <g transform="translate(0 85)">
+      <g font-size="15" text-anchor="middle" transform="translate(16 -10)">
+        <text>50</text><text x="36">100</text><text x="72">200</text><text x="108">300</text>
+        <text x="144">400</text><text x="180">500</text><text x="216" font-weight="bold">600</text>
+        <text x="252">700</text><text x="288">800</text><text x="324">900</text><text x="360">950</text>
+      </g>
+      <rect width="32" height="48" rx="5" fill="#ecf6f7" stroke="#c2d9dd"/>
+      <rect x="36" width="32" height="48" rx="5" fill="#d5ebee"/>
+      <rect x="72" width="32" height="48" rx="5" fill="#b3d7dd"/>
+      <rect x="108" width="32" height="48" rx="5" fill="#94c0c8"/>
+      <rect x="144" width="32" height="48" rx="5" fill="#6baab7"/>
+      <rect x="180" width="32" height="48" rx="5" fill="#408fa2"/>
+      <rect x="216" width="32" height="48" rx="5" fill="#19778b"/>
+      <rect x="252" width="32" height="48" rx="5" fill="#166175"/>
+      <rect x="288" width="32" height="48" rx="5" fill="#105064"/>
+      <rect x="324" width="32" height="48" rx="5" fill="#0b3e50"/>
+      <rect x="360" width="32" height="48" rx="5" fill="#082b39"/>
+      <path d="m225 24 5 5 9-10" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g fill="none" stroke="#19778b" stroke-width="2">
+      <path d="M232 133v11q0 10-10 10h-16q-10 0-10 10v14M196 238v30m0 60v37"/>
+      <path d="m190 171 6 6 6-6m-12 90 6 6 6-6m-12 90 6 6 6-6"/>
+    </g>
+    <g fill="white" stroke="#cedced">
+      <rect y="179" width="392" height="59" rx="12"/>
+      <rect y="269" width="392" height="59" rx="12"/>
+    </g>
+    <g font-size="18" font-weight="bold">
+      <text x="20" y="215">02 · Alias</text>
+      <text x="20" y="305">03 · Mapped</text>
+    </g>
+    <g fill="#19778b">
+      <rect x="164" y="197" width="22" height="22" rx="5"/>
+      <rect x="164" y="287" width="22" height="22" rx="5"/>
+    </g>
+    <g font-size="18" font-family="Consolas, monospace">
+      <text x="198" y="215">primary/600</text>
+      <text x="198" y="305">surface/action</text>
+    </g>
+    <rect x="118" y="366" width="156" height="52" rx="9" fill="#19778b"/>
+    <path d="M141 392h20m-10-10v20" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="172" y="399" font-size="19" font-weight="bold" fill="white">Add item</text>
+  </g>
+</svg>

@@ -3609,6 +3609,15 @@ html.lights-out .badge {
   padding-bottom: var(--space-9);
 }
 
+.cs-hero--compact {
+  gap: var(--space-4);
+  padding-bottom: 0;
+}
+
+.cs-hero--compact .cs-media {
+  margin-top: 0;
+}
+
 .cs-hero__title {
   text-wrap: balance;
   max-width: 17ch;
@@ -3744,6 +3753,180 @@ html.lights-out .badge {
   margin-right: 6px;
   font-weight: 500;
   color: var(--color-ink);
+}
+
+/* Silver Ocean: redrawn library examples, with the portfolio's sea behind the cover. */
+.cs-media .silver-cover,
+.case-card__media .silver-cover {
+  background: linear-gradient(125deg, #082e62bf, #09577a66 60%, #099baf33),
+    var(--color-sea) url("/assets/sea.webp") center / cover;
+}
+
+.silver-questions svg {
+  width: min(100%, 240px);
+  justify-self: center;
+  margin-bottom: var(--space-3);
+}
+
+.silver-samples {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+
+.cs code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--color-ink);
+}
+
+.silver-bindings,
+.silver-audit {
+  width: 100%;
+  margin-top: var(--space-6);
+  border-collapse: collapse;
+}
+
+.silver-bindings th,
+.silver-bindings td {
+  padding: var(--space-3);
+  border-bottom: var(--border-hairline);
+  text-align: left;
+  font-weight: var(--weight-medium);
+}
+
+.silver-bindings code {
+  display: inline-block;
+  white-space: nowrap;
+  font-weight: var(--weight-regular);
+}
+
+.silver-bindings td:first-of-type code {
+  min-width: 17ch;
+}
+
+.silver-bindings code + code {
+  color: var(--color-ink-3);
+}
+
+.silver-bindings td:last-child code::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: var(--space-2);
+  vertical-align: -0.1em;
+  border-radius: var(--radius-xs);
+  background: #19778b;
+}
+
+.silver-bindings tbody tr:first-child code::before {
+  background: #d0dbe0;
+}
+
+.silver-bindings tbody tr:nth-child(2) code::before {
+  background: #0b3e50;
+}
+
+@media (max-width: 640px) {
+  .silver-bindings {
+    font-size: var(--text-sm);
+  }
+
+  .silver-bindings th,
+  .silver-bindings td {
+    padding: var(--space-3) var(--space-1);
+  }
+
+  .silver-bindings td:first-of-type code {
+    display: block;
+    min-width: 0;
+  }
+
+  .silver-bindings td:last-child code::before {
+    display: block;
+    margin-bottom: var(--space-1);
+  }
+}
+
+.silver-audit {
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.silver-audit caption,
+.silver-audit th span {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  color: var(--color-ink-3);
+}
+
+.silver-audit caption {
+  caption-side: bottom;
+  text-align: left;
+  padding-top: var(--space-2);
+}
+
+.silver-audit th,
+.silver-audit td {
+  padding: var(--space-4) var(--space-1);
+  border-bottom: var(--border-hairline);
+  font-weight: var(--weight-medium);
+}
+
+.silver-audit th:first-child {
+  width: 38%;
+  padding-left: var(--space-3);
+  text-align: left;
+}
+
+.silver-bindings thead,
+.silver-audit thead {
+  background: var(--color-paper);
+}
+
+.silver-audit th span {
+  display: block;
+}
+
+.silver-audit td span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 auto var(--space-2);
+}
+
+/* These sample colors reproduce the measured contrast ratios against white. */
+.silver-page {
+  background: #eaf5ff;
+  border-radius: 6px;
+}
+
+td:last-child .silver-page {
+  border: 2px solid #4e95d2;
+  font-weight: 600;
+}
+
+.silver-type {
+  color: #5c6a7f;
+  font-size: var(--text-h3);
+}
+
+td:last-child .silver-type {
+  color: #2a3e59;
+}
+
+.silver-check::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border: 2px solid #5c6a7f;
+  border-radius: var(--radius-xs);
+}
+
+td:last-child .silver-check::before {
+  outline: 2px solid #19778b;
+  outline-offset: 3px;
 }
 
 /* ---------- The story ---------- */
