@@ -42,8 +42,8 @@
       <text x="198" y="215">primary/600</text>
       <text x="198" y="305">surface/action</text>
     </g>
-    <rect x="118" y="366" width="156" height="52" rx="9" fill="#19778b"/>
-    <path d="M141 392h20m-10-10v20" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-    <text x="172" y="399" font-size="19" font-weight="bold" fill="white">Add item</text>
+    <rect x="105" y="366" width="182" height="52" rx="6" fill="#19778b"/>
+    <path d="M124 392h20m-10-10v20" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="154" y="399" font-size="19" font-weight="bold" fill="white">New Activity</text>
   </g>
 </svg>
